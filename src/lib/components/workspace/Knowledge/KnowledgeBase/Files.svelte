@@ -36,6 +36,7 @@
 			role?: string;
 			file_id?: string | null;
 			relpath?: string;
+			url?: string;
 			media_type?: string;
 			extent?: { unit?: string; value?: number } | null;
 		};
@@ -338,9 +339,15 @@
 									type="button"
 									class="select-none flex h-[1.6875rem] w-full cursor-pointer items-center gap-2 rounded-xl bg-transparent px-2 text-xs transition hover:text-gray-900 dark:hover:text-gray-100"
 									on:click={() => {
-									// Consolidated docs download the PRIMARY artifact
-									// (layered PDF / audio / original) via its reference
-									// row; plain files download themselves.
+									// External-primary documents (Paperless/Speakr
+									// indexer) open their source URL. Consolidated
+									// docs download the reference artifact; plain
+									// files download themselves.
+									const externalUrl = docMeta?.primary?.url;
+									if (externalUrl) {
+										window.open(externalUrl, '_blank', 'noopener');
+										return;
+									}
 									const fileId = docMeta?.primary?.file_id ?? file?.id ?? file?.tempId;
 									if (fileId) {
 										window.open(`${WEBUI_BASE_URL}/api/v1/files/${fileId}/content`, '_blank');
@@ -348,7 +355,7 @@
 									}}
 								>
 									<Download className="size-3.5" />
-									{$i18n.t('Download')}
+									{docMeta?.primary?.url ? $i18n.t('Open') : $i18n.t('Download')}
 								</button>
 								<button
 									type="button"
